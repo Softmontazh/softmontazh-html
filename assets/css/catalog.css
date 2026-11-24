@@ -193,3 +193,31 @@ a.pcard { text-decoration: none; color: inherit; }
 .pcard .qty { width: 100%; justify-content: space-between; }
 .pcard .qty input { flex: 1; }
 @media (max-width: 620px) { .pcard__link { display: contents; } .pcard__cart { grid-column: 2; } }
+
+/* звёздочка и «поделиться» на карточке */
+.pcard { position: relative; }
+.pcard__acts { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 2; }
+.ibtn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #E6E8F2; background: rgba(255,255,255,.92); display: grid; place-items: center; cursor: pointer; color: #646B8F; padding: 0; transition: color .15s, border-color .15s, transform .1s; }
+.ibtn:hover { color: var(--sm-indigo); border-color: #C9CEF2; }
+.ibtn:active { transform: scale(.92); }
+.ibtn svg { width: 18px; height: 18px; }
+.ibtn--fav svg { fill: none; stroke: currentColor; }
+.ibtn--fav.is-on { color: #F07F1E; border-color: #FBD2AE; }
+.ibtn--fav.is-on svg { fill: #F07F1E; }
+.pp-fs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.pp-fs .btn { display: inline-flex; align-items: center; gap: 8px; }
+.pp-fs svg { width: 18px; height: 18px; }
+.pp-fav svg { fill: none; stroke: currentColor; }
+.pp-fav.is-on { color: #B4530A; border-color: #FBD2AE; background: #FFF6EE; }
+.pp-fav.is-on svg { fill: #F07F1E; stroke: #F07F1E; }
+/* избранное */
+.fav-head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.fav-head h1 { margin: 0; }
+.fav-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.fav-note { background: #ECEEFB; border-radius: 14px; padding: 12px 16px; margin-bottom: 16px; }
+@media (max-width: 960px) {
+  .pcard__acts { top: 8px; right: 8px; flex-direction: column; }
+  .pcard .pcard__brand, .pcard .pcard__model, .pcard .pcard__type { padding-right: 40px; }
+  .ibtn { width: 32px; height: 32px; }
+}
+.fav-head { margin-top: 6px; }

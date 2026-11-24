@@ -12,6 +12,7 @@
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="Софтмонтаж">
   <meta property="og:title" content="{% block og_title %}Каталог оборудования — Софтмонтаж{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{% block description_og %}Цены в тенге, наличие на складе в Казахстане. Подбор, поставка и монтаж — Софтмонтаж, Караганда.{% endblock %}{% endblock %}">
   <meta property="og:url" content="https://softmontazh.kz{{ request.path }}">
   <meta property="og:image" content="{% block og_image %}https://softmontazh.kz/brand/social/softmontazh-og-1200x630-ru.png{% endblock %}">
   <link rel="icon" href="/brand/favicon/favicon.ico" sizes="any">
@@ -22,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/brand/site/colors.css?v=1">
-  <link rel="stylesheet" href="/assets/css/site.css?v=3">
-  <link rel="stylesheet" href="/assets/css/catalog.css?v=7">
+  <link rel="stylesheet" href="/assets/css/site.css?v=6">
+  <link rel="stylesheet" href="/assets/css/catalog.css?v=10">
   <link rel="stylesheet" href="/assets/css/kp.css?v=2">
   {% block head %}{% endblock %}
 </head>
@@ -34,8 +35,8 @@
   <main>{% block main %}{% endblock %}</main>
   <footer id="site-footer" class="site-footer"></footer>
   <script>window.SM_CUSTOMER = {{ me_json|safe }};</script>
-  <script src="/assets/js/site.js?v=13"></script>
-  <script src="/assets/js/tgapp.js?v=1"></script>
+  <script src="/assets/js/site.js?v=14"></script>
+  <script src="/assets/js/tgapp.js?v=2"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -28,8 +28,8 @@ def app_url(path="/catalog/"):
 def menu():
     return ReplyKeyboardMarkup(resize_keyboard=True, is_persistent=True, keyboard=[
         [KeyboardButton(text=texts.BTN_CATALOG, web_app=WebAppInfo(url=app_url()))],
-        [KeyboardButton(text=texts.BTN_SEARCH), KeyboardButton(text=texts.BTN_MY)],
-        [KeyboardButton(text=texts.BTN_MANAGER)],
+        [KeyboardButton(text=texts.BTN_SEARCH), KeyboardButton(text=texts.BTN_FAV)],
+        [KeyboardButton(text=texts.BTN_MY), KeyboardButton(text=texts.BTN_MANAGER)],
     ])
 
 
@@ -91,6 +91,8 @@ async def text(m: Message):
         await m.answer(texts.C_SEARCH_HINT, reply_markup=menu())
     elif t == texts.BTN_MY:
         await my_leads(m, c)
+    elif t == texts.BTN_FAV:
+        await my_fav(m, c)
     elif t == texts.BTN_MANAGER:
         name, phone, wa = await sync_to_async(svc.manager_contacts)()
         kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="WhatsApp", url=wa)],
@@ -108,11 +110,10 @@ async def search(m: Message, q):
         await m.answer(texts.C_NOTHING.format(q=texts.escape(q[:60])), parse_mode="HTML")
         return
     await m.answer(texts.C_FOUND.format(n=total, k=len(items)))
+    c = await sync_to_async(svc.by_tg)(m.from_user.id)
+    fav = set((c.favorites or []) if c else [])
     for p in items:
-        kb = InlineKeyboardMarkup(inline_keyboard=[[
-            InlineKeyboardButton(text=texts.BTN_MORE, web_app=WebAppInfo(url=app_url(f"/catalog/{p.slug}/"))),
-            InlineKeyboardButton(text=texts.BTN_ADD, callback_data=f"cart:add:{p.pk}"),
-        ]])
+        kb = product_kb(p, p.slug in fav)
         cap = texts.product_caption(p)
         sent = False
         if p.image_url:
@@ -127,6 +128,29 @@ async def search(m: Message, q):
     kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=texts.BTN_ALL, web_app=WebAppInfo(url=app_url(f"/catalog/?q={quote(q[:60])}")))],
                                                [InlineKeyboardButton(text=texts.BTN_CHECKOUT, web_app=WebAppInfo(url=app_url("/catalog/cart/")))]])
     await m.answer(texts.C_MORE, reply_markup=kb)
+
+
+def product_kb(p, in_fav):
+    return InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text=texts.BTN_MORE, web_app=WebAppInfo(url=app_url(f"/catalog/{p.slug}/"))),
+        InlineKeyboardButton(text=texts.BTN_ADD, callback_data=f"cart:add:{p.pk}"),
+    ], [InlineKeyboardButton(text=texts.BTN_FAV_OFF if in_fav else texts.BTN_FAV_ON, callback_data=f"fav:t:{p.pk}")]])
+
+
+async def my_fav(m: Message, c):
+    total, items = await sync_to_async(svc.fav_products)(c)
+    if not items:
+        await m.answer(texts.C_FAV_EMPTY, reply_markup=menu())
+        return
+    lines = [texts.C_FAV_HEAD.format(n=total)]
+    for p in items:
+        price = texts.money(p.price) if p.price else "цена по запросу"
+        lines.append(f"• <b>{texts.escape(p.brand.name)} {texts.escape(p.title)}</b> — {price}{'' if p.stock else ', под заказ'}")
+    if total > len(items):
+        lines.append(f"… и ещё {total - len(items)}")
+    kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=texts.BTN_FAV_OPEN, web_app=WebAppInfo(url=app_url("/catalog/favorites/")))],
+                                               [InlineKeyboardButton(text=texts.BTN_CHECKOUT, web_app=WebAppInfo(url=app_url("/catalog/cart/")))]])
+    await m.answer("\n".join(lines), parse_mode="HTML", reply_markup=kb, disable_web_page_preview=True)
 
 
 async def my_leads(m: Message, c):
@@ -152,4 +176,25 @@ async def cart_add(q: CallbackQuery):
         await q.answer(texts.C_NEED_REG, show_alert=True)
         return
     n = await sync_to_async(svc.cart_add)(c, int(pid))
-    await q.answer(texts.C_ADDED.format(n=n) if n else texts.LEAD_GONE)
+    await q.answer(texts.C_ADDED.format(n=n) if n else texts.C_GONE)
+
+
+@router.callback_query(F.data.startswith("fav:t:"))
+async def fav_toggle(q: CallbackQuery):
+    pid = (q.data or "").split(":")[-1]
+    c = await sync_to_async(svc.by_tg)(q.from_user.id)
+    if not pid.isdigit() or not c or not c.registered or c.blocked:
+        await q.answer(texts.C_NEED_REG, show_alert=True)
+        return
+    res = await sync_to_async(svc.fav_toggle)(c, int(pid))
+    if res is None:
+        await q.answer(texts.C_GONE)
+        return
+    on, n = res
+    await q.answer(texts.C_FAV_ADDED.format(n=n) if on else texts.C_FAV_REMOVED)
+    try:
+        from catalog.models import Product
+        p = await sync_to_async(Product.objects.get)(pk=int(pid))
+        await q.message.edit_reply_markup(reply_markup=product_kb(p, on))
+    except Exception:
+        pass  # старое сообщение — не страшно

@@ -23,6 +23,7 @@ class Customer(models.Model):
     telegram_username = models.CharField("@username", max_length=64, blank=True)
     tg_state = models.CharField(max_length=12, blank=True, editable=False)  # «name» — ждём имя
     cart = models.JSONField("Корзина (из бота)", default=dict, blank=True)
+    favorites = models.JSONField("Избранное", default=list, blank=True, help_text="Список slug товаров, новые сверху")
     created = models.DateTimeField("Впервые", auto_now_add=True)
     last_seen = models.DateTimeField("Был", auto_now=True)
     blocked = models.BooleanField("Заблокирован", default=False, help_text="Бот не отвечает, заявки не принимаются.")

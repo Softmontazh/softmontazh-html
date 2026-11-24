@@ -238,3 +238,20 @@ a.card { text-decoration: none; color: inherit; }
 .access-ico { width: 42px; height: 42px; flex: none; border-radius: 12px; background: var(--sm-tile); display: grid; place-items: center; color: var(--sm-indigo); }
 .access-ico svg { width: 20px; height: 20px; }
 .access-list li:first-child .access-ico { background: #FFF1E4; color: var(--sm-orange-btn); }
+
+/* значки в шапке: избранное и корзина (на всех страницах) */
+.cart-link, .fav-link { position: relative; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--sm-indigo); font-weight: 500; }
+.cart-link[hidden], .fav-link[hidden] { display: none; }
+.cart-link svg, .fav-link svg { width: 24px; height: 24px; }
+.fav-link svg { fill: var(--sm-orange, #F07F1E); stroke: var(--sm-orange, #F07F1E); }
+.cart-link b, .fav-link b { position: absolute; top: -8px; left: 14px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--sm-orange-btn, #D9650F); color: #fff; font-size: 11px; display: grid; place-items: center; padding: 0 4px; }
+.fav-link b { background: var(--sm-indigo); }
+
+/* всплывающая подсказка и меню «Поделиться» */
+.sm-toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: #1F2633; color: #fff; padding: 11px 18px; border-radius: 12px; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 1000; box-shadow: 0 8px 24px rgba(0,0,0,.18); max-width: calc(100vw - 32px); }
+.sm-toast.is-on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.sm-toast a { color: #FF9A3D; font-weight: 600; }
+.sm-share { position: absolute; z-index: 1000; background: #fff; border: 1px solid #E6E8F2; border-radius: 14px; box-shadow: 0 12px 32px rgba(31,38,51,.16); padding: 6px; display: flex; flex-direction: column; min-width: 220px; }
+.sm-share a, .sm-share button { display: block; text-align: left; padding: 10px 12px; border-radius: 10px; border: 0; background: none; font: inherit; font-size: 15px; color: #1F2633; text-decoration: none; cursor: pointer; }
+.sm-share a:hover, .sm-share button:hover { background: #ECEEFB; }
+.cart-link b[hidden], .fav-link b[hidden] { display: none; }

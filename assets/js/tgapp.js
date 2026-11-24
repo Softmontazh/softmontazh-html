@@ -20,10 +20,24 @@
     const orig = window.SMCart.set.bind(window.SMCart);
     window.SMCart.set = (c) => { orig(c); pushCart(); };
   }
+  // избранное вошедшего клиента — тоже в профиле (его видит бот: «⭐ Избранное»)
+  let tf;
+  if (window.SMFav) {
+    const origF = window.SMFav.set.bind(window.SMFav);
+    window.SMFav.set = (a) => {
+      origF(a);
+      if (!window.SM_CUSTOMER) return;
+      clearTimeout(tf); tf = setTimeout(() => post("/api/me/fav", { fav: window.SMFav.get() }), 400);
+    };
+  }
   async function mergeCart() {
     if (!window.SM_CUSTOMER || !window.SMCart) return;
     const r = await post("/api/me/cart", { cart: window.SMCart.get(), merge: true });
     if (r.ok) { const d = await r.json(); try { localStorage.setItem("sm_cart", JSON.stringify(d.cart)); } catch (e) { /* */ } window.SMCart.paint(); }
+    if (window.SMFav) {
+      const f = await post("/api/me/fav", { fav: window.SMFav.get(), merge: true });
+      if (f.ok) { const d = await f.json(); try { localStorage.setItem("sm_fav", JSON.stringify(d.fav)); } catch (e) { /* */ } window.SMFav.paint(); document.dispatchEvent(new Event("sm-fav-sync")); }
+    }
   }
 
   if (!inTg) { mergeCart(); return; }

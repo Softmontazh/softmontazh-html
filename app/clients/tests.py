@@ -82,6 +82,37 @@ class ClientsTest(TestCase):
         self.assertEqual((lead.customer_id, lead.source, lead.name, lead.phone), (c.pk, "telegram", "Пётр", "+7 701 999 88 77"))
         self.assertEqual(self.client.get("/my/", HTTP_HOST="localhost").status_code, 200)
 
+    def test_favorites_sync(self):
+        c = services.register_contact(321, "77012223344", "", "Ира")
+        c.tg_state = ""
+        c.save()
+        s = self.client.session
+        s["customer_id"] = c.pk
+        s.save()
+        r = self.client.post("/api/me/fav", json.dumps({"fav": ["ds-cam", "net-takogo", "ds-cam"]}), content_type="application/json", HTTP_HOST="localhost")
+        self.assertEqual(r.json()["fav"], ["ds-cam"])  # мусор и повторы отброшены
+        c.refresh_from_db()
+        self.assertEqual(c.favorites, ["ds-cam"])
+        r = self.client.post("/api/me/fav", json.dumps({"fav": [], "merge": True}), content_type="application/json", HTTP_HOST="localhost")
+        self.assertEqual(r.json()["fav"], ["ds-cam"])  # при первом входе ничего не теряется
+        self.assertEqual(self.client.get("/api/me", HTTP_HOST="localhost").json()["fav"], ["ds-cam"])
+
+    def test_favorites_page(self):
+        r = self.client.get("/catalog/favorites/", HTTP_HOST="localhost")
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Избранное")
+        r = self.client.get("/catalog/favorites/?s=ds-cam,x", HTTP_HOST="localhost")
+        self.assertContains(r, "Подборка оборудования")
+        self.assertContains(r, '["ds-cam", "x"]')
+        self.assertNotIn("public", r.get("Cache-Control", ""))
+
+    def test_product_share_preview(self):
+        r = self.client.get("/catalog/ds-cam/", HTTP_HOST="localhost")
+        self.assertContains(r, 'property="og:description"')
+        self.assertContains(r, 'data-fav="ds-cam"')
+        self.assertContains(r, 'data-share="/catalog/ds-cam/"')
+        self.assertNotContains(r, "35 000")  # закупка не уходит в превью и на страницу
+
     def test_my_requires_login(self):
         self.assertEqual(self.client.get("/my/", HTTP_HOST="localhost").status_code, 302)
         self.assertEqual(self.client.post("/api/me/cart", "{}", content_type="application/json", HTTP_HOST="localhost").status_code, 403)
@@ -131,3 +162,18 @@ class BotClientFlowTest(TransactionTestCase):
         async_to_sync(r.cart_add)(q)
         c.refresh_from_db()
         self.assertEqual(c.cart, {"ds-2cd1043": 1})
+        edited = []
+
+        async def edit(reply_markup=None):
+            edited.append(reply_markup)
+        q = SimpleNamespace(data=f"fav:t:{self.p.pk}", from_user=SimpleNamespace(id=900), answer=qa, message=SimpleNamespace(edit_reply_markup=edit))
+        async_to_sync(r.fav_toggle)(q)
+        c.refresh_from_db()
+        self.assertEqual(c.favorites, ["ds-2cd1043"])
+        self.assertEqual(edited[-1].inline_keyboard[1][0].text, texts.BTN_FAV_OFF)
+        m, out = self.msg(text=texts.BTN_FAV)
+        async_to_sync(r.text)(m)
+        self.assertIn("DS-2CD1043", out[-1])
+        async_to_sync(r.fav_toggle)(q)
+        c.refresh_from_db()
+        self.assertEqual(c.favorites, [])

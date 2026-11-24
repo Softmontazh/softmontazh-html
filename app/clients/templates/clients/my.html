@@ -5,7 +5,7 @@
 <section class="section cat-section cab">
   <div class="container">
     <div class="cab-head"><h1 class="cart-h1">Личный кабинет</h1>
-      <div class="cab-actions"><a class="btn btn--outline btn--sm" href="/catalog/">Каталог</a><a class="btn btn--primary btn--sm" href="/catalog/cart/">Корзина</a></div></div>
+      <div class="cab-actions"><a class="btn btn--outline btn--sm" href="/catalog/">Каталог</a><a class="btn btn--outline btn--sm" href="/catalog/favorites/">⭐ Избранное{% if c.favorites %} ({{ c.favorites|length }}){% endif %}</a><a class="btn btn--primary btn--sm" href="/catalog/cart/">Корзина</a></div></div>
     <div class="my-grid">
       <div class="kp-card">
         <h2 class="kp-h2">Мои данные</h2>

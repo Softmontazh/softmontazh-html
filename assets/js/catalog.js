@@ -93,8 +93,17 @@
       ? `<span class="qty" data-cart="${esc(slug)}"><button type="button" data-d="-1">−</button><input type="number" min="0" value="${q}"><button type="button" data-d="1">+</button></span>`
       : `<button type="button" class="btn btn--outline btn--sm addcart" data-cart="${esc(slug)}" data-add>В корзину</button>`;
   };
+  const STAR = '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round"><path d="m12 3.2 2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17l-5.38 2.85 1.03-6L3.3 9.6l6-.9z"/></svg>';
+  const SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+  window.SM_ICONS = { STAR, SHARE };
+  const acts = (p) => {
+    const on = window.SMFav && window.SMFav.has(p.slug);
+    return `<div class="pcard__acts">
+      <button type="button" class="ibtn ibtn--fav${on ? " is-on" : ""}" data-fav="${esc(p.slug)}" aria-pressed="${!!on}" title="${on ? "Убрать из избранного" : "В избранное"}">${STAR}</button>
+      <button type="button" class="ibtn" data-share="/catalog/${esc(p.slug)}/" data-title="${esc(p.brand + " " + p.model)}" title="Поделиться">${SHARE}</button></div>`;
+  };
   const card = (p) => `
-    <article class="pcard">
+    <article class="pcard">${acts(p)}
       <a class="pcard__link" href="/catalog/${esc(p.slug)}/">
         <div class="pcard__img">${p.img ? `<img src="${esc(p.img)}" alt="${esc(p.brand + " " + p.model)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='${NOIMG.replace(/"/g, "&quot;")}'">` : NOIMG}</div>
         <div class="pcard__brand">${esc(p.brand)}</div>

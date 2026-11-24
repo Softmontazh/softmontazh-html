@@ -54,9 +54,6 @@
 .cart-err { color: #C2392B; font-size: 14px; margin-top: 10px; }
 .cart-empty, .cart-done { background: #fff; border: 1px solid #E6E8F2; border-radius: 18px; padding: 40px; text-align: center; }
 .cart-done h2 { margin-bottom: 10px; }
-.cart-link { position: relative; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--sm-indigo); font-weight: 500; }
-.cart-link svg { width: 24px; height: 24px; }
-.cart-link b { position: absolute; top: -8px; left: 14px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--sm-orange-btn); color: #fff; font-size: 11px; display: grid; place-items: center; padding: 0 4px; }
 .pcard__cart { margin-top: 10px; }
 .pcard__cart .btn, .addcart { width: 100%; }
 .addcart.is-in { background: var(--sm-tile); color: var(--sm-indigo); border-color: var(--sm-tile); }

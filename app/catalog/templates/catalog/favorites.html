@@ -1,0 +1,25 @@
+{% extends "catalog/base.html" %}
+{% block title %}{% if shared %}Подборка оборудования{% else %}Избранное{% endif %} — Софтмонтаж{% endblock %}
+{% block head %}<meta name="robots" content="noindex, follow">{% endblock %}
+{% block og_title %}{% if shared %}Подборка оборудования — {{ shared|length }} поз.{% else %}Избранное — Софтмонтаж{% endif %}{% endblock %}
+{% block main %}
+<section class="section cat-section">
+  <div class="container">
+    <div class="fav-head">
+      <h1 class="cart-h1" id="favTitle">{% if shared %}Подборка оборудования{% else %}Избранное{% endif %}</h1>
+      <div class="fav-tools" id="favTools" hidden>
+        <button type="button" class="btn btn--primary btn--sm" id="favAllCart">Всё в корзину</button>
+        <button type="button" class="btn btn--accent btn--sm" id="favKp">Запросить КП</button>
+        <button type="button" class="btn btn--outline btn--sm" id="favShare">Поделиться списком</button>
+        {% if shared %}<button type="button" class="btn btn--outline btn--sm" id="favSave">⭐ Сохранить себе</button>{% else %}<button type="button" class="btn btn--outline btn--sm" id="favClear">Очистить</button>{% endif %}
+      </div>
+    </div>
+    {% if shared %}<div class="fav-note">Вам прислали подборку из каталога Софтмонтажа. Цены и наличие — актуальные на сегодня. <a href="/catalog/favorites/">Моё избранное</a></div>{% endif %}
+    <div class="cat-grid" id="favGrid"><div class="cat-empty">Загружаем…</div></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.FAV_SHARED = {{ shared_json|safe }};</script>
+<script src="/assets/js/favorites.js?v=2"></script>
+{% endblock %}

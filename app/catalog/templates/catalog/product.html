@@ -3,6 +3,7 @@
 {% block description %}{{ p.brand.name }} {{ p.title }}{% if p.type %}, {{ p.type|lower }}{% endif %}.{% if p.price %} Цена {{ p.price|money }}.{% endif %} {{ p.stock_text }}. Поставка и монтаж — Софтмонтаж, Караганда.{% endblock %}
 {% block og_type %}product{% endblock %}
 {% block og_title %}{{ p.brand.name }} {{ p.title }}{% endblock %}
+{% block og_description %}{% if p.price %}{{ p.price|money }} · {% endif %}{{ p.stock_text }}{% if p.type %} · {{ p.type }}{% endif %}. Поставка и монтаж — Софтмонтаж, Караганда.{% endblock %}
 {% block og_image %}{% if p.image_url %}{{ p.image_url }}{% else %}https://softmontazh.kz/brand/social/softmontazh-og-1200x630-ru.png{% endif %}{% endblock %}
 {% block head %}
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"{{ p.brand.name|escapejs }} {{ p.title|escapejs }}","brand":{"@type":"Brand","name":"{{ p.brand.name|escapejs }}"},"sku":"{{ p.article|escapejs }}"{% if p.image_url %},"image":"{{ p.image_url|escapejs }}"{% endif %}{% if p.price %},"offers":{"@type":"Offer","priceCurrency":"KZT","price":"{{ p.price }}","availability":"https://schema.org/{% if p.stock %}InStock{% else %}PreOrder{% endif %}"}{% endif %}}</script>
@@ -41,6 +42,10 @@
           {% endif %}
           <p class="pp__note">{% if p.price %}{{ s.price_note }}{% else %}Уточним цену и срок поставки в течение дня.{% endif %}</p>
           <div class="pp-cart" id="ppCart" data-slug="{{ p.slug }}"></div>
+          <div class="pp-fs">
+            <button type="button" class="btn btn--outline btn--sm pp-fav" data-fav="{{ p.slug }}"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round"><path d="m12 3.2 2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17l-5.38 2.85 1.03-6L3.3 9.6l6-.9z"/></svg><span data-fav-label>В избранное</span></button>
+            <button type="button" class="btn btn--outline btn--sm" data-share="/catalog/{{ p.slug }}/" data-title="{{ p.brand.name }} {{ p.title }}{% if p.price %} — {{ p.price|money }}{% endif %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Поделиться</button>
+          </div>
           <div class="pp__actions">
             <a class="btn btn--accent" href="{{ wa }}" target="_blank" rel="noopener">Заказать в WhatsApp</a>
             {% if s.phone_visible %}<a class="btn btn--outline" href="{{ s.tel }}">Позвонить</a>{% endif %}
@@ -100,6 +105,7 @@
   });
   box.addEventListener("change", (e) => { C.qty(slug, Math.max(parseInt(e.target.value, 10) || 0, 0)); paint(); });
   paint();
+  window.SMFav && window.SMFav.paint();
 })();
 </script>
 {% endblock %}

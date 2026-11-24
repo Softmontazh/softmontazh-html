@@ -38,7 +38,7 @@ def api_me(request):
     if not c:
         return _private(JsonResponse({"ok": False}))
     return _private(JsonResponse({"ok": True, "name": c.name, "phone": c.display_phone, "email": c.email,
-                                  "company": c.company, "cart": c.cart or {}}))
+                                  "company": c.company, "cart": c.cart or {}, "fav": c.favorites or []}))
 
 
 @require_POST
@@ -57,6 +57,36 @@ def api_me_cart(request):
     c.cart = {k: v for k, v in merged.items() if k in valid}
     c.save(update_fields=["cart", "last_seen"])
     return _private(JsonResponse({"ok": True, "cart": c.cart}))
+
+
+FAV_MAX = 300
+
+
+def clean_fav(slugs):
+    """Только существующие видимые товары, без повторов, порядок сохраняется."""
+    out, seen = [], set()
+    for s in slugs or []:
+        s = str(s)[:120]
+        if s and s not in seen:
+            seen.add(s)
+            out.append(s)
+    out = out[:FAV_MAX]
+    valid = set(Product.objects.visible().filter(slug__in=out).values_list("slug", flat=True))
+    return [s for s in out if s in valid]
+
+
+@require_POST
+def api_me_fav(request):
+    """Избранное вошедшего клиента. merge=true — объединить с тем, что уже в профиле (первый вход)."""
+    c = services.session_customer(request)
+    if not c:
+        return JsonResponse({"ok": False}, status=403)
+    d = _body(request)
+    local = d.get("fav") if isinstance(d.get("fav"), list) else []
+    fav = list(local) + (list(c.favorites or []) if d.get("merge") else [])
+    c.favorites = clean_fav(fav)
+    c.save(update_fields=["favorites", "last_seen"])
+    return _private(JsonResponse({"ok": True, "fav": c.favorites}))
 
 
 @require_POST

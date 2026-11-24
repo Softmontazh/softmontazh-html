@@ -50,3 +50,24 @@ def my_leads(c, limit=5):
 def manager_contacts():
     s = SiteSettings.get()
     return s.manager_name, (s.manager_phone if s.phone_visible else ""), s.wa
+
+
+def fav_toggle(c, product_id):
+    """⭐ из бота: добавить/убрать. Возвращает (теперь в избранном?, всего) или None, если товара нет."""
+    p = Product.objects.visible().filter(pk=product_id).first()
+    if not p:
+        return None
+    fav = [s for s in (c.favorites or []) if s != p.slug]
+    on = len(fav) == len(c.favorites or [])
+    if on:
+        fav.insert(0, p.slug)
+    c.favorites = fav[:300]
+    c.save(update_fields=["favorites", "last_seen"])
+    return on, len(c.favorites)
+
+
+def fav_products(c, limit=10):
+    slugs = list(c.favorites or [])
+    by = {p.slug: p for p in Product.objects.visible().select_related("brand").filter(slug__in=slugs)}
+    items = [by[s] for s in slugs if s in by]
+    return len(items), items[:limit]

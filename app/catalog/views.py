@@ -224,3 +224,13 @@ def staff_login(request):
         redirect_authenticated_user=False,
         next_page=nxt,
     )(request)
+
+
+def favorites_page(request):
+    """«Избранное»: список собирает браузер (localStorage / профиль клиента). ?s=a,b,c — подборка, присланная ссылкой."""
+    shared = [x for x in (request.GET.get("s") or "").split(",") if x][:100]
+    import json
+    resp = render(request, "catalog/favorites.html", {"role": staff_role(request), "s": SiteSettings.get(), "shared": shared,
+                                                       "shared_json": json.dumps(shared) if shared else "null"})
+    resp["X-Robots-Tag"] = "noindex"
+    return _private(resp)
