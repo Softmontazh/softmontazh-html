@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "kp",
     "tgbot",
     "clients",
+    "certs",
 ]
 
 MIDDLEWARE = [

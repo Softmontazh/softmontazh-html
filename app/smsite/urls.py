@@ -5,10 +5,10 @@ from kp import views as kp_views
 
 from django.conf import settings as _s  # noqa: E402
 
-admin.site.site_header = f"Софтмонтаж — каталог · версия {_s.APP_VERSION}"
+admin.site.site_header = f"Софтмонтаж — сайт и каталог · версия {_s.APP_VERSION}"
 admin.site.site_title = "Софтмонтаж"
 admin.site.site_url = "/catalog/"  # ссылка «Открыть сайт» в админке ведёт в каталог
-admin.site.index_title = "Управление каталогом · Кабинет менеджера и Telegram: softmontazh.kz/kp/"
+admin.site.index_title = "Управление сайтом: каталог, сертификаты · Кабинет менеджера и Telegram: softmontazh.kz/kp/"
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -16,6 +16,7 @@ urlpatterns = [
     path("catalog/cart/", kp_views.cart_page, name="cart"),
     path("api/cart/items", kp_views.api_cart_items),
     path("api/cart/lead", kp_views.api_lead),
+    path("", include("certs.urls")),
     path("", include("clients.urls")),
     path("", include("catalog.urls")),
 ]
